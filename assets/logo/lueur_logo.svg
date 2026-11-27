@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="dawnHalo" cx="50%" cy="56%" r="52%">
+      <stop offset="0%" stop-color="#D97745" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#C99A3B" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0E1114" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="warmArc" x1="18%" y1="15%" x2="82%" y2="85%">
+      <stop offset="0%" stop-color="#F2C879" />
+      <stop offset="52%" stop-color="#D97745" />
+      <stop offset="100%" stop-color="#A84C24" />
+    </linearGradient>
+    <linearGradient id="monolith" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF4EA" />
+      <stop offset="100%" stop-color="#D8C8B4" />
+    </linearGradient>
+  </defs>
+  <!-- Matte Obsidian Canvas -->
+  <rect width="1024" height="1024" rx="224" fill="#0E1114" />
+  <rect width="1024" height="1024" rx="224" fill="url(#dawnHalo)" />
+  <!-- Subtle Outer Architectural Ring -->
+  <circle cx="512" cy="512" r="332" fill="none" stroke="#2B343E" stroke-width="6" />
+  <!-- Warm Rising Horizon Sun Arc -->
+  <path d="M 332 580 A 196 196 0 0 1 692 580 Z" fill="url(#warmArc)" opacity="0.92" />
+  <!-- Sculpted Minimalist L Monogram Pillar & Horizon Base -->
+  <path d="M 342 304 C 342 288 355 276 371 276 L 424 276 C 440 276 452 288 452 304 L 452 608 L 672 608 C 688 608 700 620 700 636 L 700 684 C 700 700 688 712 672 712 L 371 712 C 355 712 342 700 342 684 Z" fill="url(#monolith)" />
+  <!-- Warm Horizon Accent Bar -->
+  <rect x="492" y="544" width="188" height="24" rx="12" fill="#F2C879" opacity="0.95" />
+</svg>

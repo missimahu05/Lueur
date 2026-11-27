@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lueur</string>
+    <string name="widget_quote_label">Lueur — Citation</string>
+    <string name="widget_quote_desc">Citations contextuelles et favoris directs depuis l’écran d’accueil.</string>
+    <string name="widget_habits_label">Lueur — Habitudes</string>
+    <string name="widget_habits_desc">Cochez vos trois routines essentielles sans ouvrir l’application.</string>
+    <string name="widget_progress_label">Lueur — Objectif</string>
+    <string name="widget_progress_desc">Suivez et faites avancer vos objectifs quotidiens en un geste.</string>
+    <string name="widget_focus_label">Lueur — Focus &amp; Jalon</string>
+    <string name="widget_focus_desc">Minuteur Pomodoro interactif et suivi de votre prochain jalon.</string>
+    <string name="widget_social_label">Lueur — Classement</string>
+    <string name="widget_social_desc">Classement de groupe et ajout rapide depuis l’écran d’accueil.</string>
+    <string name="widget_photo_label">Lueur — Photo &amp; Mantra</string>
+    <string name="widget_photo_desc">Votre image personnelle habillée de votre mantra quotidien.</string>
+</resources>
