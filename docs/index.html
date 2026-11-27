@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lueur — Motivation, habitudes et widgets natifs pour Android</title>
+  <meta name="description" content="Lueur transforme votre écran d’accueil en un compagnon calme et interactif : citations contextuelles, habitudes, Pomodoro, défis et capsules temporelles." />
+  <link rel="icon" type="image/png" href="assets/lueur-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Lora:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #F6F2EB;
+      --surface: #FFFEFC;
+      --surface-muted: #EDE7DC;
+      --hairline: #E4DDD1;
+      --ink: #191714;
+      --ink-muted: #615B52;
+      --ink-subtle: #8C8479;
+      --accent: #C2592B;
+      --on-accent: #FFFEFC;
+      --sage: #3E7A5E;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --font-serif: 'Lora', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 242, 235, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .nav {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 14px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+    }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--canvas);
+    }
+    .btn-primary:hover { background: #2D2924; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--hairline);
+    }
+    .btn-secondary:hover { border-color: var(--ink-subtle); }
+    .btn-sm { min-height: 40px; padding: 0 18px; font-size: 13.5px; border-radius: 11px; }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 88px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: block;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 5vw, 54px);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 20px;
+    }
+    .hero-lead {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      max-width: 520px;
+      margin-bottom: 32px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-note {
+      font-size: 13px;
+      color: var(--ink-subtle);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Interactive Phone & Widget Stage */
+    .stage-wrap {
+      background: linear-gradient(135deg, #DCD3C5 0%, #CBBBA5 55%, #A69582 100%);
+      border-radius: 32px;
+      padding: 28px;
+    }
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(25, 23, 20, 0.68);
+    }
+    .widget-stack {
+      display: grid;
+      gap: 14px;
+    }
+    .w-card {
+      border-radius: 22px;
+      padding: 20px;
+      transition: background-color 220ms ease, color 220ms ease;
+      box-shadow: 0 12px 30px rgba(25, 23, 20, 0.12);
+    }
+    .w-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .w-quote {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      line-height: 1.45;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .w-author {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      opacity: 0.72;
+    }
+    .w-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .w-habit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 4px 0;
+    }
+    .w-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 7px;
+      vertical-align: -1px;
+    }
+    .w-timer {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.1;
+      margin: 6px 0 4px;
+    }
+    .w-sub { font-size: 11.5px; opacity: 0.72; }
+
+    .palette-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      background: transparent;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+    .swatch.active { border-color: var(--ink); transform: scale(1.06); }
+    .swatch-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .swatch-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    .section-head {
+      max-width: 620px;
+      margin-bottom: 44px;
+    }
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3.6vw, 38px);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-head p { color: var(--ink-muted); font-size: 16px; }
+
+    /* Pillars grid */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+    }
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .card h3 {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .card p { font-size: 14.5px; color: var(--ink-muted); line-height: 1.55; }
+
+    /* 6 Widgets list */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    /* Privacy & Local-first banner */
+    .privacy-band {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 28px;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .check-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .check-list svg { color: var(--sage); flex-shrink: 0; margin-top: 3px; }
+
+    /* Download CTA */
+    .download-box {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .download-box p { color: var(--ink-muted); margin-bottom: 28px; }
+    .download-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--hairline);
+      padding: 36px 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 22px; }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 960px) {
+      .hero-grid, .privacy-band { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+      .widgets-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding: 48px 0 56px; }
+      .pillars-grid, .widgets-grid, .w-split { grid-template-columns: 1fr; }
+      .stage-wrap { padding: 20px; }
+      .privacy-band { padding: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="assets/lueur-icon.png" alt="Logo Lueur" width="34" height="34" />
+        <span>Lueur</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#piliers">Les 4 piliers</a>
+        <a href="#widgets">Widgets</a>
+        <a href="#confidentialite">Vie privée</a>
+        <a href="#telecharger">Télécharger</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="https://github.com/missimahu05/Lueur/releases/latest/download/app-release.apk">
+        Télécharger l’APK
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Android · Hors-ligne · Sans publicité</span>
+          <h1>Votre écran d’accueil devient un espace de clarté.</h1>
+          <p class="hero-lead">
+            Lueur réunit vos citations, vos habitudes quotidiennes, vos sessions Pomodoro et vos capsules temporelles dans une application sobre — pilotable directement depuis six widgets natifs.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/missimahu05/Lueur/releases/latest/download/app-release.apk">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Télécharger Lueur v1.0 (APK)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/missimahu05/Lueur/releases">
+              Notes de version
+            </a>
+          </div>
+          <p class="hero-note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Android 8.0+ · 100 % stocké sur votre appareil · Publication Google Play en préparation
+          </p>
+        </div>
+
+        <div class="stage-wrap" aria-label="Aperçu interactif des widgets Lueur">
+          <div class="stage-top">
+            <span>09:41</span>
+            <span>WIDGETS NATIFS</span>
+          </div>
+          <div class="widget-stack">
+            <article class="w-card" data-widget-card>
+              <div class="w-eyebrow">
+                <span data-widget-accent>MATIN · ROUTINE</span>
+                <span>Lueur</span>
+              </div>
+              <p class="w-quote">« La clarté ne naît pas d’une attente parfaite, mais du premier pas posé dans le calme. »</p>
+              <p class="w-author">— Sénèque</p>
+            </article>
+            <div class="w-split">
+              <article class="w-card" data-widget-card>
+                <div class="w-eyebrow">
+                  <span data-widget-accent>HABITUDES</span>
+                  <span>2/3</span>
+                </div>
+                <div class="w-habit-row">
+                  <span><span class="w-dot" data-widget-dot></span>Eau au réveil</span>
+                  <span style="font-family:var(--font-mono);font-size:11px;opacity:.75;">12j</span>
+                </div>
+                <div class="w-habit-row">
+                  <span><span class="w-dot" data-widget-dot-outline></span>Lire 20 pages</span>
+                  <span style="font-family:var(--font-mono);font-size:11px;opacity:.75;">8j</span>
+                </div>
+                <div class="w-habit-row">
+                  <span><span class="w-dot" data-widget-dot-outline></span>Respiration</span>
+                  <span style="font-family:var(--font-mono);font-size:11px;opacity:.75;">6j</span>
+                </div>
+              </article>
+              <article class="w-card" data-widget-card>
+                <div class="w-eyebrow">
+                  <span data-widget-accent>FOCUS</span>
+                </div>
+                <div class="w-timer">25:00</div>
+                <p class="w-sub">J-42 · Semi-marathon</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="palette-bar" role="group" aria-label="Choisir une atmosphère de widget">
+            <button class="swatch active" type="button" data-theme="ivory" aria-label="Papier Ivoire">
+              <span class="swatch-inner" style="background:#F6F2EB;"><span class="swatch-dot" style="background:#C2592B;"></span></span>
+            </button>
+            <button class="swatch" type="button" data-theme="ink" aria-label="Encre et Cuivre">
+              <span class="swatch-inner" style="background:#161412;"><span class="swatch-dot" style="background:#DF7D4E;"></span></span>
+            </button>
+            <button class="swatch" type="button" data-theme="pine" aria-label="Pin Boréal">
+              <span class="swatch-inner" style="background:#16221D;"><span class="swatch-dot" style="background:#6FB594;"></span></span>
+            </button>
+            <button class="swatch" type="button" data-theme="sand" aria-label="Lin et Argile">
+              <span class="swatch-inner" style="background:#EFE6D8;"><span class="swatch-dot" style="background:#A4632C;"></span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="piliers">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Quatre dimensions</span>
+          <h2>Un seul outil calme pour structurer vos journées.</h2>
+          <p>Chaque pilier reste sobre, lisible et synchronisé instantanément avec vos widgets.</p>
+        </div>
+        <div class="pillars-grid">
+          <article class="card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <h3>Habitudes</h3>
+            <p>Routines du matin et du soir, suivi de séries, records et compteurs d’abstinence.</p>
+          </article>
+          <article class="card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <h3>Focus</h3>
+            <p>Minuteur Pomodoro 15, 25 ou 45 minutes, priorités du jour et jalons J- / J+.</p>
+          </article>
+          <article class="card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <h3>Mental</h3>
+            <p>Respiration carrée guidée 4-4-4-4, check-in d’humeur adaptatif et carnet de gratitude.</p>
+          </article>
+          <article class="card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </span>
+            <h3>Corps</h3>
+            <p>Suivi des pas, minutes d’effort, sommeil et objectifs mesurables incrémentables.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="widgets">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Stratégie Widget-First</span>
+          <h2>Six widgets natifs interactifs, sans ouvrir l’application.</h2>
+          <p>Personnalisez l’atmosphère, la typographie, l’arrondi et l’opacité dans le Studio Widgets.</p>
+        </div>
+        <div class="widgets-grid">
+          <article class="card">
+            <h3>Citation contextuelle</h3>
+            <p>S’adapte à l’heure de la journée, à votre humeur ou affiche l’extrait d’une capsule temporelle ouverte.</p>
+          </article>
+          <article class="card">
+            <h3>Habitudes &amp; séries</h3>
+            <p>Cochez vos trois routines clés en un geste directement depuis votre écran d’accueil.</p>
+          </article>
+          <article class="card">
+            <h3>Objectif mesurable</h3>
+            <p>Incrémentez votre hydratation, vos pages lues ou vos répétitions sans quitter votre bureau Android.</p>
+          </article>
+          <article class="card">
+            <h3>Focus &amp; Jalon</h3>
+            <p>Lancez, mettez en pause ou réinitialisez votre minuteur Pomodoro à côté de votre compte à rebours.</p>
+          </article>
+          <article class="card">
+            <h3>Classement de groupe</h3>
+            <p>Suivez votre rang sur vos défis collectifs et ajoutez votre progression en un tap.</p>
+          </article>
+          <article class="card">
+            <h3>Photo &amp; Mantra</h3>
+            <p>Affichez une image choisie dans votre galerie, habillée d’un voile lisible et de votre phrase phare.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="confidentialite">
+      <div class="container">
+        <div class="privacy-band">
+          <div>
+            <span class="eyebrow">Conçue pour rester privée</span>
+            <h2>Vos pensées et vos habitudes restent sur votre téléphone.</h2>
+            <p style="color:var(--ink-muted);margin-top:10px;">
+              Lueur fonctionne entièrement hors-ligne. Aucun compte obligatoire, aucun pisteur publicitaire, aucune revente de données.
+            </p>
+          </div>
+          <ul class="check-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Stockage 100 % local sur l’appareil</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Zéro publicité et zéro traceur analytique</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Photos du widget traitées localement sans envoi serveur</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Code source transparent sur GitHub</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="telecharger">
+      <div class="container">
+        <div class="download-box">
+          <span class="eyebrow">Installation immédiate</span>
+          <h2>Essayez Lueur dès aujourd’hui sur Android.</h2>
+          <p>
+            Téléchargez directement la dernière version officielle signée depuis GitHub Releases, en attendant la disponibilité sur Google Play.
+          </p>
+          <div class="download-actions">
+            <a class="btn btn-primary" href="https://github.com/missimahu05/Lueur/releases/latest/download/app-release.apk">
+              Télécharger l’APK (Android)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/missimahu05/Lueur">
+              Voir sur GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>© 2026 Lueur · Conçue par missimahu05</span>
+      <div class="footer-links">
+        <a href="privacy.html">Politique de confidentialité</a>
+        <a href="terms.html">Conditions d’utilisation</a>
+        <a href="https://github.com/missimahu05/Lueur">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const themes = {
+      ivory: { bg: '#F6F2EB', fg: '#191714', accent: '#C2592B' },
+      ink:   { bg: '#161412', fg: '#F5F1EA', accent: '#DF7D4E' },
+      pine:  { bg: '#16221D', fg: '#F2F6F3', accent: '#6FB594' },
+      sand:  { bg: '#EFE6D8', fg: '#231C15', accent: '#A4632C' },
+    };
+
+    function applyTheme(key) {
+      const t = themes[key] || themes.ivory;
+      document.querySelectorAll('[data-widget-card]').forEach(el => {
+        el.style.backgroundColor = t.bg;
+        el.style.color = t.fg;
+      });
+      document.querySelectorAll('[data-widget-accent]').forEach(el => {
+        el.style.color = t.accent;
+      });
+      document.querySelectorAll('[data-widget-dot]').forEach(el => {
+        el.style.backgroundColor = t.accent;
+        el.style.border = 'none';
+      });
+      document.querySelectorAll('[data-widget-dot-outline]').forEach(el => {
+        el.style.backgroundColor = 'transparent';
+        el.style.border = `1.5px solid ${t.fg}`;
+        el.style.opacity = '0.45';
+      });
+      document.querySelectorAll('.swatch').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === key);
+      });
+    }
+
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+    });
+    applyTheme('ivory');
+  </script>
+</body>
+</html>
