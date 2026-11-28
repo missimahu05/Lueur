@@ -477,14 +477,16 @@ class _WidgetStudioScreenState extends State<WidgetStudioScreen> {
 
                   // Unified settings card for opacity, corner radius & smart switches
                   const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-                    decoration: BoxDecoration(
-                      color: tokens.surface,
+                  Material(
+                    color: tokens.surface,
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: tokens.hairline, width: 0.75),
+                      side: BorderSide(color: tokens.hairline, width: 0.75),
                     ),
-                    child: Column(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+                      child: Column(
                       children: [
                         _SliderRow(
                           label: 'Opacité',
@@ -546,6 +548,7 @@ class _WidgetStudioScreenState extends State<WidgetStudioScreen> {
                           ),
                         ),
                       ],
+                    ),
                     ),
                   ),
                 ]),

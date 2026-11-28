@@ -241,11 +241,12 @@ class CapsulesSettingsScreen extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // Unified grouped settings surface
-                  Container(
-                    decoration: BoxDecoration(
-                      color: tokens.surface,
+                  Material(
+                    color: tokens.surface,
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: tokens.hairline, width: 0.75),
+                      side: BorderSide(color: tokens.hairline, width: 0.75),
                     ),
                     child: Column(
                       children: [
