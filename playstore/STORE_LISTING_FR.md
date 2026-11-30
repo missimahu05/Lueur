@@ -3,7 +3,7 @@
 ## 1. Fiche du Store (prête à copier-coller dans Google Play Console)
 
 - **Nom de l’application :** `Lueur`
-- **Identifiant du package :** `com.lueur.app`
+- **Identifiant du package :** `com.missimahu.lueur` *(vérifié disponible sur Google Play)*
 - **Catégorie :** `Productivité` *(ou `Style de vie`)*
 - **Email de contact développeur :** `missimahu616@gmail.com`
 - **Site web :** `https://missimahu05.github.io/Lueur/`

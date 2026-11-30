@@ -25,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.lueur.app"
+        applicationId = "com.missimahu.lueur"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
